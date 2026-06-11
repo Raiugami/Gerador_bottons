@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artes Mamãe - Gerador de Peças e Bottoms</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.min.css">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        
+        body { 
+            background-color: #fcf6e8;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDIwIDIwIj48ZyBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNkMWNmYzUiIGZpbGwtb3BhY2l0eT0iMC4yIj48cGF0aCBkPSJNMCAwaDIwdjIwSDB6bTEwIDEwaDEwdjEwSDEwek0wIDEwaDEwdjEwSDB6bTEwIDBoMTBWMkgxMHoiLz48L2c+PC9nPjwvc3ZnPg==');
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px; 
+        }
+
+        .card { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 25px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08); 
+            width: 100%; 
+            max-width: 550px; 
+            text-align: center; 
+            border: 2px solid #ffdde1; 
+            position: relative;
+        }
+
+        .logo-placeholder { margin-bottom: 20px; color: #d81b60; font-size: 1.2em; font-weight: bold; display: flex; flex-direction: column; align-items: center; }
+        .rainbow-line { width: 80%; height: 4px; background: linear-gradient(to right, #ff99cc, #ffeb3b, #a3e1f5, #b2ff59); margin-top: 10px; border-radius: 2px; }
+
+        h1 { color: #444; font-size: 26px; margin-bottom: 10px; font-family: 'Handlee', cursive; }
+        p { color: #777; font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+        
+        .setup-section { margin: 15px 0; text-align: left; background: #fff8e1; padding: 15px; border-radius: 12px; border: 1px solid #ffe082; }
+        .setup-section label { font-size: 14px; font-weight: bold; color: #555; display: block; margin-bottom: 6px; font-family: 'Handlee', cursive; }
+        
+        .select-style, .input-style { 
+            width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; 
+            background: white; font-size: 15px; color: #444; outline: none; margin-bottom: 10px;
+        }
+        .select-style:focus, .input-style:focus { border-color: #ff99cc; }
+
+        .measure-grid { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+        .measure-grid div { flex: 1; }
+        .measure-grid span { font-weight: bold; color: #888; }
+
+        .preset-container { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+        .preset-btn { background: white; border: 1px solid #ff99cc; color: #d81b60; padding: 5px 10px; border-radius: 15px; font-size: 12px; cursor: pointer; transition: 0.2s; }
+        .preset-btn:hover { background: #ff99cc; color: white; }
+
+        .checkbox-container { display: flex; align-items: center; gap: 10px; margin-top: 5px; cursor: pointer; padding: 10px; background: white; border-radius: 8px; border: 1px solid #ffe082; }
+        .checkbox-container input { width: 18px; height: 18px; accent-color: #ff99cc; cursor: pointer; }
+
+        .upload-area { border: 3px dashed #a3e1f5; padding: 30px 25px; border-radius: 18px; cursor: pointer; background: #f8fafc; transition: all 0.3s; position: relative; margin-top: 20px;}
+        .upload-area:hover { border-color: #ff99cc; background: #fff0f5; }
+        .upload-area input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .upload-icon { font-size: 40px; margin-bottom: 10px; display: block; }
+        .upload-text { font-weight: 600; color: #d81b60; display: block; margin-bottom: 6px; font-family: 'Handlee', cursive; }
+        
+        .editor-container { margin: 25px auto; display: none; }
+        .cr-boundary { border-radius: 12px; background-color: #f1f5f9; border: 1px solid #e2e8f0; }
+        .cr-viewport { border: 2px solid white; box-shadow: 0 0 0 2px #ff99cc; } 
+        .cr-slider { width: 80% !important; height: 6px !important; margin-top: 15px !important; color: #ff99cc !important; }
+
+        .btn { color: white; border: none; padding: 14px 20px; font-size: 15px; font-weight: 700; border-radius: 12px; width: 100%; cursor: pointer; margin-top: 10px; transition: all 0.2s; font-family: 'Handlee', cursive; display: block; }
+        .btn:active { transform: scale(0.98) translateY(0); }
+        .btn-pink { background: linear-gradient(135deg, #ff99cc, #ff66b2); box-shadow: 0 5px 15px rgba(255, 102, 178, 0.4); }
+        .btn-blue { background: linear-gradient(135deg, #a3e1f5, #4fc3f7); box-shadow: 0 5px 15px rgba(79, 195, 247, 0.4); color: #0277bd;}
+        .btn-gray { background: #e2e8f0; color: #64748b; }
+
+        .queue-container { margin-top: 25px; padding: 15px; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 15px; display: none; }
+        .queue-header { font-family: 'Handlee', cursive; color: #444; font-size: 16px; margin-bottom: 15px; }
+        .queue-list { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 15px; }
+        .queue-item { position: relative; width: 70px; height: 70px; background: white; border: 1px solid #ddd; border-radius: 8px; padding: 2px; display: flex; align-items: center; justify-content: center; flex-direction: column;}
+        .queue-item img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .queue-badge { position: absolute; top: -5px; right: -5px; background: #d81b60; color: white; font-size: 11px; font-weight: bold; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid white; }
+        .queue-remove { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: white; border: 1px solid #ff99cc; color: #d81b60; font-size: 10px; border-radius: 10px; padding: 2px 5px; cursor: pointer; }
+        .queue-label { font-size: 8px; color: #777; margin-top: 2px; text-align: center; line-height: 1; }
+
+        .footer { margin-top: 20px; font-size: 12px; color: #888; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Handlee&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="card">
+    <div class="logo-placeholder">
+        <span>Artes Mamãe Mundo Criar</span>
+        <div class="rainbow-line"></div>
+    </div>
+    
+    <h1>Gerador de Artes</h1>
+    <p>Adicione imagens, defina formatos precisos e gere o arquivo perfeito!</p>
+    
+    <div class="setup-section">
+        <label>📐 1. Formato da Peça:</label>
+        <select id="shapeSelect" class="select-style">
+            <option value="circle" selected>Redondo (Bottoms, Espelhos)</option>
+            <option value="square">Quadrado (Ímãs, Chaveiros)</option>
+            <option value="rectangle">Retangular (Corpo inteiro, Cenários)</option>
+        </select>
+
+        <label>📏 Medidas (em centímetros):</label>
+        <div class="preset-container">
+            <button class="preset-btn" onclick="setPreset('4.4', '4.4')">4.4 x 4.4</button>
+            <button class="preset-btn" onclick="setPreset('5.4', '5.4')">5.4 x 5.4</button>
+            <button class="preset-btn" onclick="setPreset('7.0', '7.0')">7.0 x 7.0</button>
+            <button class="preset-btn" onclick="setPreset('5.0', '10.0')">5 x 10 (Retrato)</button>
+        </div>
+        <div class="measure-grid">
+            <div>
+                <input type="text" inputmode="decimal" id="inputW" class="input-style" value="5.4" placeholder="Largura">
+            </div>
+            <span>X</span>
+            <div>
+                <input type="text" inputmode="decimal" id="inputH" class="input-style" value="5.4" placeholder="Altura">
+            </div>
+        </div>
+    </div>
+
+    <div class="setup-section">
+        <label>💾 2. Saída do Arquivo (Página A4):</label>
+        <select id="formatSelect" class="select-style">
+            <option value="pdf" selected>Documento PDF (.pdf) - Pronto p/ Imprimir</option>
+            <option value="png">Imagem PNG (.png) - Alta Resolução</option>
+            <option value="jpeg">Imagem JPEG (.jpg) - Fundo Branco</option>
+        </select>
+
+        <label class="checkbox-container" for="cutLineCheck">
+            <input type="checkbox" id="cutLineCheck" checked>
+            <span style="font-size: 13px; font-weight: bold; color: #444; font-family: 'Handlee', cursive;">✂️ Adicionar linha de corte nas bordas</span>
+        </label>
+    </div>
+
+    <div class="upload-area" id="uploadArea">
+        <span class="upload-icon">💖</span>
+        <span class="upload-text">Carregar Imagem</span>
+        <input type="file" id="imageInput" accept="image/*">
+    </div>
+
+    <div class="editor-container" id="editorContainer">
+        <div id="cropperInstance"></div>
+        
+        <div class="setup-section" style="margin-top: 15px; background: #f0fdf4; border-color: #bbf7d0;">
+            <label>🔢 Quantidade desta imagem:</label>
+            <input type="number" id="btnQuantity" value="1" min="1" class="input-style" style="text-align: center;">
+        </div>
+
+        <button class="btn btn-pink" id="addToQueueBtn">➕ Adicionar à Fila</button>
+        <button class="btn btn-gray" id="cancelBtn">❌ Cancelar Imagem</button>
+    </div>
+
+    <div class="queue-container" id="queueContainer">
+        <div class="queue-header">🛒 Fila de Impressão</div>
+        <div class="queue-list" id="queueList"></div>
+        
+        <button class="btn btn-blue" id="generateFileBtn">📄 Gerar Arquivo Final</button>
+        <button class="btn btn-gray" id="clearQueueBtn" style="font-size: 13px; padding: 10px;">🗑️ Limpar Fila inteira</button>
+    </div>
+
+    <div class="footer">
+        <span>(11) 97052-9778</span> | <span>@artesmamaemundocriar</span>
+    </div>
+</div>
+
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const uploadArea = document.getElementById('uploadArea');
+    const editorContainer = document.getElementById('editorContainer');
+    const queueContainer = document.getElementById('queueContainer');
+    const queueList = document.getElementById('queueList');
+    
+    const shapeSelect = document.getElementById('shapeSelect');
+    const inputW = document.getElementById('inputW');
+    const inputH = document.getElementById('inputH');
+    const formatSelect = document.getElementById('formatSelect');
+    const btnQuantity = document.getElementById('btnQuantity');
+    const cutLineCheck = document.getElementById('cutLineCheck');
+    
+    const addToQueueBtn = document.getElementById('addToQueueBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const generateFileBtn = document.getElementById('generateFileBtn');
+    const clearQueueBtn = document.getElementById('clearQueueBtn');
+    
+    let cropper = null;
+    let printQueue = [];
+    let currentUploadedBase64 = null;
+    let resizeTimer;
+
+    function updateCropperVisual() {
+        if(currentUploadedBase64 && editorContainer.style.display === 'block') {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                initCropper(currentUploadedBase64);
+            }, 400);
+        }
+    }
+
+    inputW.addEventListener('input', updateCropperVisual);
+    inputH.addEventListener('input', updateCropperVisual);
+    shapeSelect.addEventListener('change', updateCropperVisual);
+
+    window.setPreset = function(w, h) {
+        inputW.value = w;
+        inputH.value = h;
+        if(currentUploadedBase64 && editorContainer.style.display === 'block') {
+            initCropper(currentUploadedBase64);
+        }
+    }
+
+    formatSelect.addEventListener('change', function() {
+        if (this.value === 'pdf') generateFileBtn.innerHTML = '📄 Gerar PDF Final';
+        else if (this.value === 'png') generateFileBtn.innerHTML = '🖼️ Gerar Imagens PNG';
+        else generateFileBtn.innerHTML = '🖼️ Gerar Imagens JPEG';
+    });
+
+    function initCropper(base64Image) {
+        try {
+            if (cropper) { 
+                cropper.destroy(); 
+                document.getElementById('cropperInstance').innerHTML = ''; 
+            }
+
+            let valW = inputW.value.replace(',', '.');
+            let valH = inputH.value.replace(',', '.');
+            
+            let wMm = (parseFloat(valW) || 5.4) * 10;
+            let hMm = (parseFloat(valH) || 5.4) * 10;
+            let shape = shapeSelect.value;
+
+            let maxV = 220;
+            let vW = Math.round(wMm >= hMm ? maxV : maxV * (wMm / hMm));
+            let vH = Math.round(hMm >= wMm ? maxV : maxV * (hMm / wMm));
+
+            if (vW < 20) vW = 20;
+            if (vH < 20) vH = 20;
+
+            cropper = new Croppie(document.getElementById('cropperInstance'), {
+                viewport: { 
+                    width: vW, 
+                    height: vH, 
+                    type: shape === 'circle' ? 'circle' : 'square' 
+                },
+                boundary: { width: 280, height: 280 },
+                showZoomer: true,
+                enableOrientation: true,
+                enforceBoundary: false // ← A MÁGICA ACONTECE AQUI! Permite diminuir a imagem para caber inteira
+            });
+
+            cropper.bind({ url: base64Image }).catch(err => {
+                console.error("Erro interno do Croppie ao renderizar:", err);
+                alert("Ops! Ocorreu um erro ao carregar a imagem na área de recorte. Tente outra foto.");
+                resetEditor();
+            });
+        } catch (e) {
+            console.error("Erro estrutural ao montar o ecrã:", e);
+            alert("Não foi possível ajustar esse tamanho. Verifique os números e tente novamente.");
+            resetEditor();
+        }
+    }
+
+    imageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            currentUploadedBase64 = event.target.result;
+            uploadArea.style.display = 'none';
+            editorContainer.style.display = 'block';
+            btnQuantity.value = 1;
+
+            setTimeout(() => initCropper(currentUploadedBase64), 100); 
+        };
+        reader.readAsDataURL(file);
+    });
+
+    cancelBtn.addEventListener('click', resetEditor);
+
+    function resetEditor() {
+        editorContainer.style.display = 'none';
+        uploadArea.style.display = 'block';
+        imageInput.value = ''; 
+        currentUploadedBase64 = null;
+        if (cropper) { cropper.destroy(); cropper = null; }
+        document.getElementById('cropperInstance').innerHTML = '';
+    }
+
+    addToQueueBtn.addEventListener('click', function() {
+        if (!cropper) return;
+
+        let valW = inputW.value.replace(',', '.');
+        let valH = inputH.value.replace(',', '.');
+        let wMm = (parseFloat(valW) || 5.4) * 10;
+        let hMm = (parseFloat(valH) || 5.4) * 10;
+        let shape = shapeSelect.value;
+        let qty = parseInt(btnQuantity.value, 10);
+
+        cropper.result({
+            type: 'base64',
+            size: { width: Math.round(wMm * 11.811), height: Math.round(hMm * 11.811) },
+            format: 'png',
+            circle: shape === 'circle' 
+        }).then(function(resultBase64) {
+            
+            if(qty > 0) {
+                printQueue.push({
+                    id: Date.now(),
+                    base64: resultBase64,
+                    quantity: qty,
+                    width: wMm,
+                    height: hMm,
+                    shape: shape,
+                    label: `${valW}x${valH} ${shape === 'circle'?'(R)':'(Q/R)'}`
+                });
+                renderQueue();
+            }
+            resetEditor();
+        });
+    });
+
+    function renderQueue() {
+        queueList.innerHTML = '';
+        if (printQueue.length > 0) {
+            queueContainer.style.display = 'block';
+            printQueue.forEach((item) => {
+                const div = document.createElement('div');
+                div.className = 'queue-item';
+                div.innerHTML = `
+                    <img src="${item.base64}" alt="Peça" style="border-radius: ${item.shape === 'circle' ? '50%' : '0'}">
+                    <div class="queue-badge">${item.quantity}</div>
+                    <div class="queue-label">${item.label}</div>
+                    <div class="queue-remove" onclick="removeItem(${item.id})">X</div>
+                `;
+                queueList.appendChild(div);
+            });
+        } else {
+            queueContainer.style.display = 'none';
+        }
+    }
+
+    window.removeItem = function(idToRemove) {
+        printQueue = printQueue.filter(item => item.id !== idToRemove);
+        renderQueue();
+    };
+
+    clearQueueBtn.addEventListener('click', function() {
+        printQueue = [];
+        renderQueue();
+    });
+
+    function loadImage(src) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = src;
+        });
+    }
+
+    function downloadCanvas(canvas, filename, mimeType) {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL(mimeType, 1.0);
+        link.click();
+    }
+
+    generateFileBtn.addEventListener('click', async function() {
+        if (printQueue.length === 0) return;
+
+        try {
+            const outputFormat = formatSelect.value;
+            const drawCutLine = cutLineCheck.checked;
+
+            const pageWidthMm = 210;
+            const pageHeightMm = 297;
+            const marginLeftMm = 10;
+            const marginTopMm = 10;
+            const spacingMm = 4;
+
+            let x = marginLeftMm;
+            let y = marginTopMm;
+            let rowMaxHeight = 0; 
+
+            if (outputFormat === 'pdf') {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+                printQueue.forEach(item => {
+                    for (let i = 0; i < item.quantity; i++) {
+                        
+                        if (x + item.width > pageWidthMm - marginLeftMm) {
+                            x = marginLeftMm;
+                            y += rowMaxHeight + spacingMm;
+                            rowMaxHeight = 0;
+                        }
+                        
+                        if (y + item.height > pageHeightMm - marginTopMm) {
+                            doc.addPage();
+                            x = marginLeftMm;
+                            y = marginTopMm;
+                            rowMaxHeight = 0;
+                        }
+                        
+                        if (item.height > rowMaxHeight) {
+                            rowMaxHeight = item.height;
+                        }
+
+                        doc.addImage(item.base64, 'PNG', x, y, item.width, item.height);
+                        
+                        if (drawCutLine) {
+                            doc.setDrawColor(0, 0, 0); 
+                            doc.setLineWidth(0.3); 
+                            if(item.shape === 'circle') {
+                                const radius = item.width / 2;
+                                doc.circle(x + radius, y + radius, radius, 'S');
+                            } else {
+                                doc.rect(x, y, item.width, item.height, 'S');
+                            }
+                        }
+
+                        x += item.width + spacingMm;
+                    }
+                });
+                doc.save(`Artes_Mamae_Misto.pdf`);
+            } 
+            else if (outputFormat === 'png' || outputFormat === 'jpeg') {
+                const scale = 11.811; 
+                let pageNum = 1;
+
+                let canvas = document.createElement('canvas');
+                canvas.width = pageWidthMm * scale;
+                canvas.height = pageHeightMm * scale;
+                let ctx = canvas.getContext('2d');
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const mimeType = outputFormat === 'png' ? 'image/png' : 'image/jpeg';
+                const extension = outputFormat === 'png' ? 'png' : 'jpg';
+
+                for (const item of printQueue) {
+                    const img = await loadImage(item.base64);
+                    
+                    for (let i = 0; i < item.quantity; i++) {
+                        if (x + item.width > pageWidthMm - marginLeftMm) {
+                            x = marginLeftMm;
+                            y += rowMaxHeight + spacingMm;
+                            rowMaxHeight = 0;
+                        }
+                        if (y + item.height > pageHeightMm - marginTopMm) {
+                            downloadCanvas(canvas, `Artes_Mamae_Pagina_${pageNum}.${extension}`, mimeType);
+                            pageNum++;
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            x = marginLeftMm;
+                            y = marginTopMm;
+                            rowMaxHeight = 0;
+                        }
+
+                        if (item.height > rowMaxHeight) rowMaxHeight = item.height;
+
+                        ctx.drawImage(img, x * scale, y * scale, item.width * scale, item.height * scale);
+                        
+                        if (drawCutLine) {
+                            ctx.beginPath();
+                            ctx.lineWidth = 0.3 * scale; 
+                            ctx.strokeStyle = '#000000'; 
+                            
+                            if(item.shape === 'circle') {
+                                const radius = (item.width * scale) / 2;
+                                ctx.arc((x * scale) + radius, (y * scale) + radius, radius, 0, 2 * Math.PI);
+                            } else {
+                                ctx.rect(x * scale, y * scale, item.width * scale, item.height * scale);
+                            }
+                            ctx.stroke();
+                        }
+
+                        x += item.width + spacingMm;
+                    }
+                }
+                if (x > marginLeftMm || y > marginTopMm) {
+                    downloadCanvas(canvas, `Artes_Mamae_Pagina_${pageNum}.${extension}`, mimeType);
+                }
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Ocorreu um erro ao gerar o arquivo. Tente recarregar a página.");
+        }
+    });
+</script>
+
+</body>
+</html>
